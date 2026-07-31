@@ -1,0 +1,6 @@
+{
+  "name": "Mystic Career Cat - 2D Pixel Platformer",
+  "description": "A 2D platformer game in Three.js featuring pixel art graphics, a nimble cat protagonist exploring a mysterious forest, touch controls, and career path gems with Microsoft educational pathways.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
