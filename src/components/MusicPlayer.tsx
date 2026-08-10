@@ -50,7 +50,7 @@ export const MusicPlayer: React.FC = () => {
           <iframe 
             width="100%" 
             height="100%" 
-            src="https://www.youtube.com/embed/videoseries?list=UUrm9fv9BuElMyI8rL5vAdDA&autoplay=1" 
+            src="https://www.youtube.com/embed/anRsKUS13y8?list=RDanRsKUS13y8&autoplay=1" 
             title="YouTube video player" 
             frameBorder="0" 
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
