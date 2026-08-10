@@ -11,7 +11,7 @@ export interface EducationalStep {
 export interface MSCertification {
   code: string;
   name: string;
-  level: 'Fundamentals' | 'Associate' | 'Expert' | 'Specialty';
+  level: 'Fundamentals' | 'Associate' | 'Intermediate' | 'Expert' | 'Specialty';
   url: string;
 }
 
@@ -82,7 +82,7 @@ export interface EnemyObject {
   y: number;
   width: number;
   height: number;
-  type: 'slime' | 'goblin' | 'skeleton';
+  type: 'slime' | 'goblin' | 'skeleton' | 'boss';
   hp: number;
   maxHp: number;
   facing: 'up' | 'down' | 'left' | 'right';
@@ -148,6 +148,9 @@ export interface PlayerState {
   maxHearts: number;
   rupees: number;
   xp: number;
+  speedLevel: number;
+  attackRangeLevel: number;
+  dashLevel: number;
   collectedGemIds: string[];
   openedChestIds: string[];
   destroyedBushIds: string[];

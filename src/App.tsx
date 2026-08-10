@@ -10,6 +10,8 @@ import { CareerModal } from './components/CareerModal';
 import { CareerCodex } from './components/CareerCodex';
 import { LevelSelectModal } from './components/LevelSelectModal';
 import { GamePauseModal } from './components/GamePauseModal';
+import { UpgradeModal } from './components/UpgradeModal';
+import { MusicPlayer } from './components/MusicPlayer';
 import { audioEngine } from './utils/audio';
 import confetti from 'canvas-confetti';
 import { Sparkles, Trophy, Play } from 'lucide-react';
@@ -25,6 +27,7 @@ export function App() {
   const [activeCareerModal, setActiveCareerModal] = useState<CareerPath | null>(null);
   const [showCodex, setShowCodex] = useState<boolean>(false);
   const [showLevelSelect, setShowLevelSelect] = useState<boolean>(false);
+  const [showUpgrades, setShowUpgrades] = useState<boolean>(false);
   const [levelVictory, setLevelVictory] = useState<boolean>(false);
 
   const currentLevel: LevelDefinition = LEVELS[currentLevelIndex];
@@ -52,6 +55,9 @@ export function App() {
     maxHealth: 3,
     rupees: 0,
     xp: 0,
+    speedLevel: 1,
+    attackRangeLevel: 1,
+    dashLevel: 1,
     isAttacking: false,
     attackTimer: 0,
     attackCooldown: 0,
@@ -191,7 +197,7 @@ export function App() {
 
   // Main Zelda RPG Physics Loop
   useEffect(() => {
-    if (isPaused || activeCareerModal || showCodex || showLevelSelect || levelVictory || !gameStarted) {
+    if (isPaused || activeCareerModal || showCodex || showLevelSelect || showUpgrades || levelVictory || !gameStarted) {
       return;
     }
 
@@ -278,6 +284,7 @@ export function App() {
     activeCareerModal,
     showCodex,
     showLevelSelect,
+    showUpgrades,
     levelVictory,
     gameStarted,
     currentLevel,
@@ -317,6 +324,48 @@ export function App() {
     } else {
       setShowLevelSelect(true);
     }
+  };
+
+  const handleUpgrade = (stat: 'speed' | 'attackRange' | 'dash' | 'health') => {
+    setPlayer((prev) => {
+      let cost = 0;
+      const next = { ...prev };
+
+      if (stat === 'speed') {
+        cost = next.speedLevel * 100;
+        if (next.xp >= cost) {
+          next.xp -= cost;
+          next.speedLevel += 1;
+        }
+      } else if (stat === 'attackRange') {
+        cost = next.attackRangeLevel * 100;
+        if (next.xp >= cost) {
+          next.xp -= cost;
+          next.attackRangeLevel += 1;
+        }
+      } else if (stat === 'dash') {
+        cost = next.dashLevel * 100;
+        if (next.xp >= cost) {
+          next.xp -= cost;
+          next.dashLevel += 1;
+        }
+      } else if (stat === 'health') {
+        cost = next.maxHearts * 100;
+        if (next.xp >= cost) {
+          next.xp -= cost;
+          next.maxHearts += 1;
+          next.hearts += 1;
+          next.maxHealth += 1;
+          next.health += 1;
+        }
+      }
+
+      if (cost > 0 && next.xp !== prev.xp) {
+        audioEngine.playGemCollect(); // Or a specific upgrade sound
+      }
+
+      return next;
+    });
   };
 
   return (
@@ -361,17 +410,21 @@ export function App() {
 
       {/* Heads-Up Display */}
       {gameStarted && (
-        <HUD
-          level={currentLevel}
-          player={player}
-          collectedCount={player.collectedGemIds.length}
-          totalGemsInLevel={currentLevel.gems.length}
-          isMuted={isMuted}
-          onToggleMute={handleToggleMute}
-          onPause={() => setIsPaused(true)}
-          onOpenCodex={() => setShowCodex(true)}
-          onOpenLevelSelect={() => setShowLevelSelect(true)}
-        />
+        <>
+          <HUD
+            level={currentLevel}
+            player={player}
+            collectedCount={player.collectedGemIds.length}
+            totalGemsInLevel={currentLevel.gems.length}
+            isMuted={isMuted}
+            onToggleMute={handleToggleMute}
+            onPause={() => setIsPaused(true)}
+            onOpenCodex={() => setShowCodex(true)}
+            onOpenLevelSelect={() => setShowLevelSelect(true)}
+            onOpenUpgrades={() => setShowUpgrades(true)}
+          />
+          <MusicPlayer />
+        </>
       )}
 
       {/* Mobile Touch Controller Overlay */}
@@ -415,6 +468,14 @@ export function App() {
       )}
 
       {/* Modals */}
+      {showUpgrades && (
+        <UpgradeModal
+          player={player}
+          onUpgrade={handleUpgrade}
+          onClose={() => setShowUpgrades(false)}
+        />
+      )}
+
       {activeCareerModal && (
         <CareerModal
           career={activeCareerModal}

@@ -92,16 +92,15 @@ export const ThreeGameCanvas: React.FC<ThreeGameCanvasProps> = ({
       ctx.imageSmoothingEnabled = false;
 
       // Ground Background Fill
-      const bgFloor = level.id === 1 ? '#15803d' : (level.id === 2 ? '#0f172a' : (level.id === 3 ? '#064e3b' : '#451a03'));
+      const isGreen = level.id === 1 || level.id === 3;
+      const bgFloor = isGreen ? '#4c9b38' : (level.id === 2 ? '#1a2235' : '#8b5a2b');
       ctx.fillStyle = bgFloor;
       ctx.fillRect(0, 0, screenWidth, screenHeight);
 
       ctx.save();
       ctx.translate(-cameraX, -cameraY);
 
-      // Grid Grass/Stone Tile Lines
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-      ctx.lineWidth = 1;
+      // Grass Texture / Tiles
       const tileSize = 64;
       const startX = Math.floor(cameraX / tileSize) * tileSize;
       const endX = cameraX + screenWidth + tileSize;
@@ -109,47 +108,89 @@ export const ThreeGameCanvas: React.FC<ThreeGameCanvasProps> = ({
       const endY = cameraY + screenHeight + tileSize;
 
       for (let x = startX; x < endX; x += tileSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, startY);
-        ctx.lineTo(x, endY);
-        ctx.stroke();
-      }
-      for (let y = startY; y < endY; y += tileSize) {
-        ctx.beginPath();
-        ctx.moveTo(startX, y);
-        ctx.lineTo(endX, y);
-        ctx.stroke();
+        for (let y = startY; y < endY; y += tileSize) {
+          if (isGreen) {
+            // Draw tufts of grass
+            ctx.fillStyle = '#5fb44c'; // Lighter green tufts
+            ctx.fillRect(x + 10, y + 15, 6, 6);
+            ctx.fillRect(x + 16, y + 9, 6, 6);
+            
+            ctx.fillStyle = '#397828'; // Darker green shadow
+            ctx.fillRect(x + 40, y + 40, 8, 4);
+            ctx.fillRect(x + 44, y + 36, 4, 4);
+          } else {
+             // Stone/dirt texture
+             ctx.fillStyle = 'rgba(0,0,0,0.15)';
+             ctx.fillRect(x + 10, y + 10, 10, 10);
+             ctx.fillRect(x + 40, y + 30, 14, 14);
+          }
+        }
       }
 
       // 3. Render World Walls & Water Obstacles
       level.walls.forEach((w) => {
         if (w.type === 'water') {
-          ctx.fillStyle = '#0284c7';
+          // Lush cyan water with bright ripples
+          ctx.fillStyle = '#2bb3c0';
           ctx.fillRect(w.x, w.y, w.width, w.height);
           // Water ripples
-          ctx.fillStyle = '#38bdf8';
-          for (let rx = w.x + 8; rx < w.x + w.width - 8; rx += 32) {
-            const waveY = w.y + 12 + Math.sin(time + rx) * 4;
-            ctx.fillRect(rx, waveY, 16, 3);
+          ctx.fillStyle = '#6ee5e0';
+          for (let ry = w.y + 12; ry < w.y + w.height - 12; ry += 24) {
+            for (let rx = w.x + 8; rx < w.x + w.width - 8; rx += 32) {
+               const waveX = rx + Math.sin(time * 2 + ry) * 6;
+               ctx.fillRect(waveX, ry, 12, 4);
+            }
           }
+          // Water border (soft dirt/sand edge)
+          ctx.strokeStyle = '#c4aa73';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(w.x + 2, w.y + 2, w.width - 4, w.height - 4);
         } else if (w.type === 'tree') {
-          ctx.fillStyle = '#065f46';
-          ctx.fillRect(w.x, w.y, w.width, w.height);
-          ctx.fillStyle = '#047857';
-          ctx.fillRect(w.x + 4, w.y + 4, w.width - 8, w.height - 8);
+          // SoM style fluffy trees
+          ctx.fillStyle = '#1e5928'; // Dark shadow base
+          ctx.fillRect(w.x + 4, w.y + 16, w.width - 8, w.height - 16);
+          
+          ctx.fillStyle = '#2e8b3e'; // Mid green
+          ctx.beginPath();
+          ctx.arc(w.x + w.width/2, w.y + w.height/2, w.width/1.6, 0, Math.PI*2);
+          ctx.fill();
+
+          ctx.fillStyle = '#4cbf5a'; // Highlight
+          ctx.beginPath();
+          ctx.arc(w.x + w.width/2 - 6, w.y + w.height/2 - 6, w.width/2.2, 0, Math.PI*2);
+          ctx.fill();
         } else if (w.type === 'ruin') {
-          ctx.fillStyle = '#334155';
+          // Light stone Ruins
+          ctx.fillStyle = '#b0b5b0';
           ctx.fillRect(w.x, w.y, w.width, w.height);
-          ctx.fillStyle = '#475569';
-          ctx.fillRect(w.x + 2, w.y + 2, w.width - 4, w.height - 4);
+          ctx.fillStyle = '#dcdfdc';
+          ctx.fillRect(w.x + 4, w.y + 4, w.width - 8, w.height - 8);
+          // Stone block lines
+          ctx.strokeStyle = '#8a8f8a';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(w.x, w.y + w.height/2);
+          ctx.lineTo(w.x + w.width, w.y + w.height/2);
+          ctx.moveTo(w.x + w.width/2, w.y);
+          ctx.lineTo(w.x + w.width/2, w.y + w.height);
+          ctx.stroke();
         } else { // rock
-          ctx.fillStyle = '#78350f';
-          ctx.fillRect(w.x, w.y, w.width, w.height);
+          // Earthy brown stones
+          ctx.fillStyle = '#7a5436';
+          ctx.beginPath();
+          ctx.roundRect(w.x, w.y, w.width, w.height, 12);
+          ctx.fill();
+          ctx.fillStyle = '#a6774e';
+          ctx.beginPath();
+          ctx.roundRect(w.x + 4, w.y + 4, w.width - 8, w.height - 12, 8);
+          ctx.fill();
         }
       });
 
       // 4. Render Exit Dungeon Portal
-      if (portalCanvasRef.current) {
+      const bossAlive = enemies.some(e => e.type === 'boss' && !e.isDead);
+      
+      if (portalCanvasRef.current && !bossAlive) {
         const px = level.exitPortal.x;
         const py = level.exitPortal.y;
         ctx.save();
@@ -232,17 +273,17 @@ export const ThreeGameCanvas: React.FC<ThreeGameCanvasProps> = ({
           // Enemy Shadow
           ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
           ctx.beginPath();
-          ctx.ellipse(e.x + 16, e.y + 30, 12, 5, 0, 0, Math.PI * 2);
+          ctx.ellipse(e.x + e.width / 2, e.y + e.height - 2, e.width * 0.4, e.height * 0.15, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.drawImage(eImg, e.x, e.y, 32, 32);
+          ctx.drawImage(eImg, e.x, e.y, e.width, e.height);
 
           // Enemy HP Bar if damaged
           if (e.hp < e.maxHp) {
             ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
-            ctx.fillRect(e.x + 2, e.y - 8, 28, 5);
+            ctx.fillRect(e.x + 2, e.y - 8, e.width - 4, 5);
             ctx.fillStyle = '#ef4444';
-            ctx.fillRect(e.x + 3, e.y - 7, (e.hp / e.maxHp) * 26, 3);
+            ctx.fillRect(e.x + 3, e.y - 7, (e.hp / e.maxHp) * (e.width - 6), 3);
           }
         }
       });

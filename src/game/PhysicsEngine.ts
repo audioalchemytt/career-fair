@@ -49,11 +49,12 @@ export function updatePhysics(
   if (p.invincibleTimer > 0) p.invincibleTimer--;
 
   // 1. Dash Trigger
+  const dashDuration = DASH_DURATION + (p.dashLevel - 1) * 2;
   if (input.dash && p.dashCooldown === 0 && !p.isDashing && !p.isAttacking) {
     p.isDashing = true;
-    p.dashTimer = DASH_DURATION;
+    p.dashTimer = dashDuration;
     p.dashCooldown = DASH_COOLDOWN;
-    p.invincibleTimer = DASH_DURATION;
+    p.invincibleTimer = dashDuration;
     audioEngine.playDash();
   }
 
@@ -90,7 +91,9 @@ export function updatePhysics(
     }
   }
 
-  const speed = p.isDashing ? DASH_SPEED : (p.isAttacking ? MOVE_SPEED * 0.3 : MOVE_SPEED);
+  const currentMoveSpeed = MOVE_SPEED + (p.speedLevel - 1) * 0.5;
+  const currentDashSpeed = DASH_SPEED + (p.speedLevel - 1) * 0.5;
+  const speed = p.isDashing ? currentDashSpeed : (p.isAttacking ? currentMoveSpeed * 0.3 : currentMoveSpeed);
   p.vx = moveX * speed;
   p.vy = moveY * speed;
 
@@ -175,8 +178,13 @@ export function updatePhysics(
 
         if (e.hp <= 0) {
           e.isDead = true;
-          p.xp += 25;
-          p.rupees += 5;
+          if (e.type === 'boss') {
+            p.xp += 1000;
+            p.rupees += 500;
+          } else {
+            p.xp += 25;
+            p.rupees += 5;
+          }
         }
       }
     });
@@ -200,19 +208,24 @@ export function updatePhysics(
 
     const distToPlayer = Math.hypot(playerCenter.x - (e.x + e.width / 2), playerCenter.y - (e.y + e.height / 2));
 
-    // Enemy pursues player if inside 200px detection radius
-    if (distToPlayer < 200 && distToPlayer > 10) {
+    // Enemy pursues player if inside detection radius
+    const detectRadius = e.type === 'boss' ? 800 : 200;
+    const speed = e.type === 'boss' ? 2.5 : 1.5;
+
+    if (distToPlayer < detectRadius && distToPlayer > 10) {
       const dx = (playerCenter.x - (e.x + e.width / 2)) / distToPlayer;
       const dy = (playerCenter.y - (e.y + e.height / 2)) / distToPlayer;
-      e.vx = dx * 1.5;
-      e.vy = dy * 1.5;
+      e.vx = dx * speed;
+      e.vy = dy * speed;
       e.x += e.vx;
       e.y += e.vy;
     }
 
     // Damage player on contact
-    if (distToPlayer < 24 && p.invincibleTimer === 0) {
-      p.health = Math.max(0, p.health - 1);
+    const contactDist = e.type === 'boss' ? 48 : 24;
+    const damage = e.type === 'boss' ? 2 : 1;
+    if (distToPlayer < contactDist && p.invincibleTimer === 0) {
+      p.health = Math.max(0, p.health - damage);
       p.hearts = p.health;
       p.invincibleTimer = 45; // Flash & invincibility
       // Player Knockback
@@ -261,7 +274,11 @@ export function updatePhysics(
 
   // 8. Check Exit Portal
   const portalDist = Math.hypot(playerCenter.x - (exitPortal.x + 32), playerCenter.y - (exitPortal.y + 32));
-  if (portalDist < 40) {
+  
+  // Check if any bosses are still alive
+  const bossAlive = currentEnemies.some(e => e.type === 'boss' && !e.isDead);
+
+  if (portalDist < 40 && !bossAlive) {
     reachedExit = true;
   }
 
@@ -308,7 +325,7 @@ function checkAABB(
 
 // Get Sword Attack Box
 function getAttackBox(p: PlayerState) {
-  const range = 28;
+  const range = 28 + (p.attackRangeLevel - 1) * 8;
   switch (p.facing) {
     case 'up':
       return { x: p.x - 8, y: p.y - range, width: p.width + 16, height: range };

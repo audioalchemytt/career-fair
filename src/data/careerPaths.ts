@@ -47,6 +47,18 @@ export const CAREER_PATHS: Record<string, CareerPath> = {
         name: 'Microsoft Certified: Azure Administrator Associate',
         level: 'Associate',
         url: 'https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/'
+      },
+      {
+        code: 'N10-008',
+        name: 'CompTIA Network+',
+        level: 'Fundamentals',
+        url: 'https://www.comptia.org/certifications/network'
+      },
+      {
+        code: 'CV0-003',
+        name: 'CompTIA Cloud+',
+        level: 'Associate',
+        url: 'https://www.comptia.org/certifications/cloud'
       }
     ],
     handsOnProjects: [
@@ -167,6 +179,24 @@ export const CAREER_PATHS: Record<string, CareerPath> = {
         name: 'Microsoft Certified: Security Operations Analyst Associate',
         level: 'Associate',
         url: 'https://learn.microsoft.com/en-us/credentials/certifications/security-operations-analyst/'
+      },
+      {
+        code: 'SY0-701',
+        name: 'CompTIA Security+',
+        level: 'Associate',
+        url: 'https://www.comptia.org/certifications/security'
+      },
+      {
+        code: 'CS0-003',
+        name: 'CompTIA CySA+',
+        level: 'Intermediate',
+        url: 'https://www.comptia.org/certifications/cybersecurity-analyst'
+      },
+      {
+        code: 'PT0-002',
+        name: 'CompTIA PenTest+',
+        level: 'Intermediate',
+        url: 'https://www.comptia.org/certifications/pentest'
       }
     ],
     handsOnProjects: [
@@ -227,6 +257,12 @@ export const CAREER_PATHS: Record<string, CareerPath> = {
         name: 'Microsoft Certified: Fabric Analytics Engineer Associate',
         level: 'Associate',
         url: 'https://learn.microsoft.com/en-us/credentials/certifications/fabric-analytics-engineer-associate/'
+      },
+      {
+        code: 'DA0-001',
+        name: 'CompTIA Data+',
+        level: 'Fundamentals',
+        url: 'https://www.comptia.org/certifications/data'
       }
     ],
     handsOnProjects: [

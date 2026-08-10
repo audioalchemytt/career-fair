@@ -211,7 +211,7 @@ export function generateChestTexture(isOpened: boolean = false): THREE.CanvasTex
 }
 
 // Zelda Enemy Sprites (32x32)
-export function generateEnemyTexture(type: 'slime' | 'goblin' | 'skeleton'): THREE.CanvasTexture {
+export function generateEnemyTexture(type: 'slime' | 'goblin' | 'skeleton' | 'boss'): THREE.CanvasTexture {
   return createPixelCanvas(32, 32, (ctx) => {
     ctx.clearRect(0, 0, 32, 32);
 
@@ -220,7 +220,30 @@ export function generateEnemyTexture(type: 'slime' | 'goblin' | 'skeleton'): THR
       ctx.fillRect(x, y, w, h);
     };
 
-    if (type === 'slime') {
+    if (type === 'boss') {
+      // Big Boss Monster (scales to 64x64 via drawImage)
+      // Base Body
+      rect(4, 4, 24, 24, '#7f1d1d');
+      rect(6, 6, 20, 20, '#991b1b');
+      rect(8, 8, 16, 16, '#b91c1c');
+      
+      // Eyes
+      rect(10, 12, 4, 4, '#fef08a');
+      rect(11, 13, 2, 2, '#000000');
+      rect(18, 12, 4, 4, '#fef08a');
+      rect(19, 13, 2, 2, '#000000');
+
+      // Mouth/Teeth
+      rect(10, 20, 12, 4, '#000000');
+      rect(11, 20, 2, 2, '#ffffff');
+      rect(15, 20, 2, 2, '#ffffff');
+      rect(19, 20, 2, 2, '#ffffff');
+      
+      // Horns
+      rect(6, 0, 4, 6, '#450a0a');
+      rect(22, 0, 4, 6, '#450a0a');
+
+    } else if (type === 'slime') {
       // Slime Body
       rect(6, 14, 20, 14, '#10b981');
       rect(4, 18, 24, 10, '#34d399');

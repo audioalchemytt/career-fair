@@ -195,6 +195,46 @@ export const LEVELS: LevelDefinition[] = [
       ambientColor: '#fed7aa',
       fogDensity: 0.03
     }
+  },
+
+  {
+    id: 5,
+    title: 'Realm 5: The Final Challenge',
+    subtitle: 'Defeat the Boss to Complete Your Journey',
+    description: 'Face the ultimate challenge. Survive the onslaught and defeat the Boss!',
+    targetConcepts: ['Combat Mastery', 'Evasion', 'Tactical Positioning'],
+    worldWidth: 1000,
+    worldHeight: 1000,
+    playerStart: { x: 500, y: 800 },
+    walls: [
+      { id: 'l5_w1', x: 0, y: 0, width: 1000, height: 40, type: 'rock' },
+      { id: 'l5_w2', x: 0, y: 960, width: 1000, height: 40, type: 'rock' },
+      { id: 'l5_w3', x: 0, y: 0, width: 40, height: 1000, type: 'rock' },
+      { id: 'l5_w4', x: 960, y: 0, width: 40, height: 1000, type: 'rock' },
+      { id: 'l5_w5', x: 200, y: 200, width: 100, height: 100, type: 'ruin' },
+      { id: 'l5_w6', x: 700, y: 200, width: 100, height: 100, type: 'ruin' }
+    ],
+    bushes: [
+      { id: 'l5_b1', x: 200, y: 800, width: 32, height: 32 },
+      { id: 'l5_b2', x: 700, y: 800, width: 32, height: 32 }
+    ],
+    chests: [
+      { id: 'l5_c1', x: 500, y: 150, width: 32, height: 32, rupees: 500 }
+    ],
+    enemies: [
+      { id: 'l5_boss1', x: 500, y: 300, width: 64, height: 64, type: 'boss', hp: 30, maxHp: 30, facing: 'down', vx: 0, vy: 0, attackCooldown: 0 }
+    ],
+    gems: [
+    ],
+    shrines: [
+    ],
+    exitPortal: { x: 500, y: 100 },
+    theme: {
+      bgGradientTop: '#450a0a',
+      bgGradientBottom: '#000000',
+      ambientColor: '#fca5a5',
+      fogDensity: 0.05
+    }
   }
 ];
 
