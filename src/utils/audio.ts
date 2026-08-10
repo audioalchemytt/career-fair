@@ -422,77 +422,8 @@ class SoundEngine {
 
   // Start Atmospheric Explorative Zelda-style Soundtrack
   public startMusic() {
-    if (this.isMusicPlaying || this.isMuted) return;
-    this.initCtx();
-    if (!this.ctx) return;
-
-    this.isMusicPlaying = true;
-
-    // Mysterious Atmospheric Exploration Melody (A Minor / Dorian)
-    const explorationMelody: { [step: number]: { freq: number; dur?: number; vol?: number } } = {
-      0: { freq: 440.00, dur: 0.5, vol: 0.1 },  // A4
-      2: { freq: 523.25, dur: 0.4, vol: 0.09 }, // C5
-      4: { freq: 659.25, dur: 0.6, vol: 0.11 }, // E5
-      7: { freq: 587.33, dur: 0.4, vol: 0.09 }, // D5
-      8: { freq: 523.25, dur: 0.5, vol: 0.1 },  // C5
-      10: { freq: 493.88, dur: 0.4, vol: 0.08 },// B4
-      12: { freq: 440.00, dur: 0.7, vol: 0.11 },// A4
-      16: { freq: 659.25, dur: 0.5, vol: 0.1 }, // E5
-      18: { freq: 783.99, dur: 0.4, vol: 0.1 }, // G5
-      20: { freq: 880.00, dur: 0.7, vol: 0.12 },// A5
-      23: { freq: 783.99, dur: 0.4, vol: 0.09 },// G5
-      24: { freq: 659.25, dur: 0.5, vol: 0.1 }, // E5
-      26: { freq: 587.33, dur: 0.4, vol: 0.09 },// D5
-      28: { freq: 523.25, dur: 0.8, vol: 0.11 } // C5
-    };
-
-    // Soft Arpeggiated Harp Backing Chords (A minor -> F Major -> D minor -> E Minor)
-    const harpChords: { [step: number]: number[] } = {
-      0: [220.00, 261.63, 329.63],   // Am (A3, C4, E4)
-      8: [174.61, 220.00, 261.63],   // F (F3, A3, C4)
-      16: [293.66, 349.23, 440.00],  // Dm (D4, F4, A4)
-      24: [164.81, 196.00, 246.94]   // Em (E3, G3, B3)
-    };
-
-    // Deep Warm Bass Pulse Frequencies
-    const basslineMap: { [step: number]: number } = {
-      0: 110.00,  // A2
-      8: 87.31,   // F2
-      16: 73.42,  // D2
-      24: 82.41   // E2
-    };
-
-    let currentStep = 0;
-    const stepTimeMs = 240; // Relaxed, atmospheric tempo
-
-    this.bgInterval = window.setInterval(() => {
-      if (this.isMuted || !this.ctx || !this.isMusicPlaying) return;
-
-      // 1. Explorative Ocarina / Flute Melody
-      const note = explorationMelody[currentStep];
-      if (note) {
-        this.playExplorationChime(note.freq, note.dur || 0.4, note.vol || 0.1);
-      }
-
-      // 2. Soft Harp Arpeggio
-      if (harpChords[currentStep]) {
-        harpChords[currentStep].forEach((f, idx) => {
-          this.playHarpPluck(f, 0.05 - idx * 0.01);
-        });
-      }
-
-      // 3. Deep Mystic Bass Pulse
-      if (basslineMap[currentStep] !== undefined) {
-        this.playMysticBass(basslineMap[currentStep]);
-      }
-
-      // 4. Subtle Ambient Wood Percussion Ticks
-      if (currentStep % 4 === 2) {
-        this.playSoftPercussion();
-      }
-
-      currentStep = (currentStep + 1) % 32;
-    }, stepTimeMs);
+    // Music is now handled by the MusicPlayer component using the user's YouTube playlist.
+    return;
   }
 
   public stopMusic() {
